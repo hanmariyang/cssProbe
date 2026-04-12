@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CSSProbe</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">CSSProbe</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btn-inspect" class="btn btn-primary" title="Click to pick an element">
+          <span class="btn-icon">⊕</span> Inspect
+        </button>
+        <label class="btn btn-secondary" title="Upload design tokens JSON">
+          <span class="btn-icon">⬆</span> Tokens
+          <input type="file" id="token-file" accept=".json" hidden>
+        </label>
+        <button id="btn-clear" class="btn btn-ghost" title="Clear results">✕</button>
+      </div>
+      <div id="token-status" class="token-status hidden"></div>
+    </div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="empty-state">
+      <div class="empty-icon">⊕</div>
+      <div class="empty-title">Click <strong>Inspect</strong> then click any element</div>
+      <div class="empty-sub">CSSProbe will show CSS layers, design token mismatches, and Tailwind class breakdown</div>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="results hidden">
+      <!-- Element header -->
+      <div class="element-header">
+        <code id="element-selector" class="element-selector"></code>
+        <span id="tw-badge" class="tw-badge hidden">Tailwind</span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" data-tab="layers">CSS Layers</button>
+        <button class="tab" data-tab="tokens">Token Check</button>
+        <button class="tab" data-tab="tailwind">Tailwind</button>
+      </div>
+
+      <!-- CSS Layers tab -->
+      <div id="tab-layers" class="tab-content">
+        <div class="prop-filter">
+          <input id="prop-search" type="search" placeholder="Filter properties…" autocomplete="off">
+          <label class="toggle-label">
+            <input type="checkbox" id="toggle-overridden" checked>
+            Show overridden
+          </label>
+        </div>
+        <div id="layers-list" class="layers-list"></div>
+      </div>
+
+      <!-- Token Check tab -->
+      <div id="tab-tokens" class="tab-content hidden">
+        <div id="token-hint" class="token-hint">
+          Upload a <code>.json</code> design tokens file using the <strong>Tokens</strong> button above.
+          <br><br>
+          Supported formats: flat <code>{"--color-primary": "#..."}</code> or
+          Style Dictionary <code>{"color": {"primary": {"value": "#..."}}}</code>
+        </div>
+        <div id="token-results" class="token-results hidden"></div>
+      </div>
+
+      <!-- Tailwind tab -->
+      <div id="tab-tailwind" class="tab-content hidden">
+        <div id="tailwind-list" class="tailwind-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>
