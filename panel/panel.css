@@ -54,6 +54,16 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
   font-size: 10px; padding: 2px 6px; border-radius: var(--radius);
   background: var(--bg3); color: var(--success); border: 1px solid var(--success);
 }
+
+.tab-indicator-wrap {
+  display: flex; align-items: center; gap: 4px;
+  margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--border);
+}
+.tab-indicator-label { font-size: 10px; color: var(--text-sub); }
+.tab-indicator {
+  font-size: 10px; color: var(--cyan); max-width: 120px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .hidden { display: none !important; }
 
 /* Empty State */
