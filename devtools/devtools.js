@@ -1,5 +1,10 @@
 chrome.devtools.panels.create(
   "CSSProbe",
-  "/icons/icon16.png",
-  "/panel/panel.html"
+  chrome.runtime.getURL("icons/icon16.png"),
+  chrome.runtime.getURL("panel/panel.html"),
+  function(panel) {
+    if (!panel) {
+      console.error("[CSSProbe] Panel creation failed");
+    }
+  }
 );
