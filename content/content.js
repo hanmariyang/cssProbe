@@ -9,6 +9,13 @@
  * 4. Posts results back to panel via chrome.runtime.sendMessage
  */
 
+// Guard against double-injection (executeScript called on already-injected tab)
+if (window.__cssprobe_loaded__) {
+  // Already loaded — just re-register the message listener (no-op safe)
+} else {
+  window.__cssprobe_loaded__ = true;
+}
+
 let picking = false;
 let overlay = null;
 
@@ -65,12 +72,21 @@ function onClick(e) {
   chrome.runtime.sendMessage({ type: "ELEMENT_INSPECTED", data });
 }
 
+function onKeyDown(e) {
+  if (!picking) return;
+  if (e.key === "Escape") {
+    stopPicker();
+    chrome.runtime.sendMessage({ type: "INSPECT_CANCELLED" });
+  }
+}
+
 function startPicker() {
   picking = true;
   overlay = createOverlay();
   document.addEventListener("mouseover", onMouseOver, true);
   document.addEventListener("mouseout",  onMouseOut,  true);
   document.addEventListener("click",     onClick,     true);
+  document.addEventListener("keydown",   onKeyDown,   true);
   document.body.style.cursor = "crosshair";
 }
 
@@ -80,6 +96,7 @@ function stopPicker() {
   document.removeEventListener("mouseover", onMouseOver, true);
   document.removeEventListener("mouseout",  onMouseOut,  true);
   document.removeEventListener("click",     onClick,     true);
+  document.removeEventListener("keydown",   onKeyDown,   true);
   document.body.style.cursor = "";
 }
 

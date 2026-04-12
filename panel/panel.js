@@ -62,32 +62,66 @@ function lookupToken(value) {
 
 // ── Communication with content script ────────────────────────────────────────
 
-function sendToContent(msg) {
-  chrome.tabs.sendMessage(tabId, msg).catch(() => {});
+// Inject content script into the inspected tab (handles already-open tabs)
+async function ensureContentScript() {
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: ["content/content.js"],
+    });
+  } catch {
+    // Already injected, or restricted page (chrome://, extensions page, etc.)
+  }
+}
+
+async function sendToContent(msg) {
+  await ensureContentScript();
+  chrome.tabs.sendMessage(tabId, msg).catch(() => {
+    showStatus("⚠ Cannot access this page. Try a regular http/https tab.", "warn");
+  });
 }
 
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.type === "ELEMENT_INSPECTED") {
     inspecting = false;
     document.getElementById("btn-inspect").classList.remove("active");
-    document.getElementById("btn-inspect").textContent = "⊕ Inspect";
+    document.getElementById("btn-inspect").innerHTML = '<span class="btn-icon">⊕</span> Inspect';
+    clearStatus();
     renderResults(msg.data);
   }
 });
 
+function showStatus(text, type = "info") {
+  let bar = document.getElementById("status-bar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "status-bar";
+    bar.style.cssText = "padding:4px 10px;font-size:11px;border-bottom:1px solid var(--border);";
+    document.querySelector(".tabs").insertAdjacentElement("beforebegin", bar);
+  }
+  bar.style.color = type === "warn" ? "var(--warn)" : "var(--text-sub)";
+  bar.textContent = text;
+}
+function clearStatus() {
+  const bar = document.getElementById("status-bar");
+  if (bar) bar.remove();
+}
+
 // ── UI: Inspect button ───────────────────────────────────────────────────────
 
-document.getElementById("btn-inspect").addEventListener("click", () => {
+document.getElementById("btn-inspect").addEventListener("click", async () => {
   if (inspecting) {
     inspecting = false;
     document.getElementById("btn-inspect").classList.remove("active");
     document.getElementById("btn-inspect").innerHTML = '<span class="btn-icon">⊕</span> Inspect';
     sendToContent({ type: "INSPECT_CANCEL" });
+    clearStatus();
   } else {
     inspecting = true;
     document.getElementById("btn-inspect").classList.add("active");
     document.getElementById("btn-inspect").innerHTML = '<span class="btn-icon">⊕</span> Picking…';
-    sendToContent({ type: "INSPECT_START" });
+    showStatus("페이지에서 요소를 클릭하세요 (ESC 또는 Inspect 버튼으로 취소)");
+    await sendToContent({ type: "INSPECT_START" });
   }
 });
 
